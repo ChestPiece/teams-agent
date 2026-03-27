@@ -107,18 +107,6 @@ export async function handleSubscribedMessage(
       userName: event.userName,
     });
 
-    // Check if thread is still subscribed
-    const isSubscribed = await stateAdapter.isSubscribed(event.threadId);
-    if (!isSubscribed) {
-      logger.debug("Thread no longer subscribed, unsubscribing", {
-        threadId: event.threadId,
-      });
-      return {
-        success: false,
-        error: "Thread subscription expired",
-      };
-    }
-
     // For MVP, we only handle @mentions, not all messages
     // Pattern matching and auto-responses are deferred to V2
     // This is just a placeholder for future functionality

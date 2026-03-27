@@ -6,24 +6,23 @@ import { createPostgresState } from "@chat-adapter/state-pg";
 import { logger } from "@/lib/utils/logger";
 import { handleMention } from "@/lib/bot/handlers/mention";
 
-if (!process.env.TEAMS_BOT_APP_ID) {
-  throw new Error("Missing TEAMS_BOT_APP_ID environment variable");
-}
-
-if (!process.env.TEAMS_BOT_APP_PASSWORD) {
-  throw new Error("Missing TEAMS_BOT_APP_PASSWORD environment variable");
-}
-
-if (!process.env.DATABASE_URL) {
-  throw new Error("Missing DATABASE_URL environment variable");
-}
-
 /**
  * Initialize Chat SDK instance with Teams adapter
  * This is the main bot configuration
  */
 export async function initializeChatBot(): Promise<Chat> {
   try {
+    if (!process.env.TEAMS_BOT_APP_ID) {
+      throw new Error("Missing TEAMS_BOT_APP_ID environment variable");
+    }
+
+    if (!process.env.TEAMS_BOT_APP_PASSWORD) {
+      throw new Error("Missing TEAMS_BOT_APP_PASSWORD environment variable");
+    }
+
+    if (!process.env.DATABASE_URL) {
+      throw new Error("Missing DATABASE_URL environment variable");
+    }
     const teamsAdapter = createTeamsAdapter({
       appId: process.env.TEAMS_BOT_APP_ID!,
       appPassword: process.env.TEAMS_BOT_APP_PASSWORD!,
@@ -37,6 +36,7 @@ export async function initializeChatBot(): Promise<Chat> {
     await stateAdapter.connect();
 
     const bot = new Chat({
+      userName: "TeamsAgent",
       adapters: {
         teams: teamsAdapter,
       },

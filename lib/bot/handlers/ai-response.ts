@@ -5,13 +5,19 @@ import { logger } from "@/lib/utils/logger";
 import { OpenAIError, RateLimitError } from "@/lib/utils/errors";
 import { buildSystemPrompt } from "@/lib/bot/prompts";
 
-if (!process.env.OPENAI_API_KEY) {
-  throw new Error("Missing OPENAI_API_KEY environment variable");
-}
+let openai: OpenAI | null = null;
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+function getOpenAIClient(): OpenAI {
+  if (!openai) {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("Missing OPENAI_API_KEY environment variable");
+    }
+    openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+  }
+  return openai;
+}
 
 export interface AIResponseOptions {
   conversationHistory?: Array<{
@@ -45,7 +51,7 @@ export async function generateAIResponse(
       historyLength: conversationHistory.length,
     });
 
-    const completion = await openai.chat.completions.create({
+    const completion = await getOpenAIClient().chat.completions.create({
       model: "gpt-4",
       messages: [
         {
@@ -79,7 +85,6 @@ export async function generateAIResponse(
     }
 
     if (error instanceof OpenAI.APIError) {
-      const apiError = error as typeof OpenAI.APIError;
       logger.error("OpenAI API error", error as Error);
       throw new OpenAIError(`OpenAI API error: ${error.message}`, error);
     }
@@ -110,7 +115,7 @@ export async function* generateAIResponseStream(
       messageLength: userMessage.length,
     });
 
-    const stream = await openai.chat.completions.create({
+    const stream = await getOpenAIClient().chat.completions.create({
       model: "gpt-4",
       messages: [
         {
